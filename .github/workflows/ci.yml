@@ -17,7 +17,9 @@ jobs:
     - name: Build Docker image
       run: docker build -t interview-app .
     - name: Run the container
-      run: docker run -d -p 3000:3000 -v $(pwd):/rails --name interview-dev interview-app
+      run: docker run --add-host=host.docker.internal:host-gateway -d -p 3000:3000 -v $(pwd):/rails --name interview-dev interview-app
+    - name: Run the pricing API
+      run: docker run --add-host=host.docker.internal:host-gateway -d -p 8080:8080 tripladev/rate-api
     - name: Run all tests
       run: docker container exec interview-dev ./bin/rails test
     - name: Test API endpoint returns 200
