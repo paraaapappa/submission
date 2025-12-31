@@ -5,13 +5,36 @@ class PricingController < ApplicationController
 
   before_action :validate_params
 
+  # RoR way of singleton...
+  def self.pricing_service
+    @pricing_service ||= PricingApiService.new
+  end
+
+  # In case need to inject mock for testing later.
+  def self.pricing_service=(service)
+    @pricing_service = service
+  end
+
+
   def index
     period = params[:period]
     hotel  = params[:hotel]
     room   = params[:room]
 
-    # TODO: Start to implement here
-    render json: { rate: "12000" }
+    begin
+      rate = self.class.pricing_service.get_rate(period: period, hotel: hotel, room: room)
+
+      # puts "Successfully fetched rate for #{period}-#{hotel}-#{room}: #{rate}"
+      render json: { rate: rate.to_s }
+
+    rescue StandardError => e
+      puts "Failed to fetch pricing for #{period}-#{hotel}-#{room}: #{e.message}"
+
+      render json: {
+        error: "Unable to fetch pricing.",
+        details: e.message
+      }, status: :service_unavailable
+    end
   end
 
   private

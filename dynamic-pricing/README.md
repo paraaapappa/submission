@@ -64,15 +64,16 @@ Here is a list of common commands for building, running, and interacting with th
 docker build -t interview-app .
 
 # Run the service
-docker run -p 3000:3000 -v $(pwd):/rails interview-app
+docker run --add-host=host.docker.internal:host-gateway -p 3001:3000 -v $(pwd):/rails interview-app
+docker run --add-host=host.docker.internal:host-gateway -d -p 8080:8080 tripladev/rate-api
 
 # --- 2. Test The Endpoint ---
 # Send a sample request to your running service
-curl 'http://localhost:3000/pricing?period=Summer&hotel=FloatingPointResort&room=SingletonRoom'
+curl 'http://localhost:3001/pricing?period=Summer&hotel=FloatingPointResort&room=SingletonRoom'
 
 # --- 3. Run Tests ---
 # Run the development container in the background
-docker run -d -p 3000:3000 -v $(pwd):/rails --name interview-dev interview-app
+docker run --add-host=host.docker.internal:host-gateway -d -p 3001:3000 -v $(pwd):/rails --name interview-dev interview-app
 
 # Run the full test suite
 docker container exec -it interview-dev ./bin/rails test
@@ -86,3 +87,9 @@ docker container exec -it interview-dev ./bin/rails test test/controllers/pricin
 
 
 Good luck, and we look forward to seeing what you build\!
+
+# AI usage
+
+- [GPT] How to do the API call in Ruby.
+- [GPT] How to use the sync/mutex in Ruby.
+- [GPT] Dependency Injection and singleton in Ruby.
